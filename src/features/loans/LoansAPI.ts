@@ -99,14 +99,20 @@ export default class LoansAPI {
         const pendingLoansCount = pendingLoans.length;
 
         const activeLoans = loan.filter((l: any) => {
-          const repaymentDate = new Date(l.repayment_date).setHours(0, 0, 0, 0);
-          const today = new Date().setHours(0, 0, 0, 0);
-          const oneDayInMs = 1000 * 60 * 60 * 24;
-          return repaymentDate >= today &&
-                 repaymentDate <= (today + oneDayInMs) &&
-                 l.status === "accepted" && 
-                 l.loan_payment_status !== 'complete';
+          const repaymentDate = new Date(l.repayment_date);
+          const today = new Date();
+
+          // Normalize to date-only by zeroing time
+          repaymentDate.setHours(0, 0, 0, 0);
+          today.setHours(0, 0, 0, 0);
+
+          return (
+            repaymentDate > today &&
+            l.status === "accepted" &&
+            l.loan_payment_status !== "complete"
+          );
         });
+
         const activeLoansAmount = activeLoans.reduce(
           (acc: number, l: any) =>
             acc + (isNaN(Number.parseFloat(l.outstanding)) ? 0 : Number(l.outstanding)),
@@ -258,6 +264,7 @@ export default class LoansAPI {
           lengthOfCreditHistory: creditScoredata?.lengthOfCreditHistory || "",
           remarks: creditScoredata?.remarks || "",
           userId: creditScoredata?.userId || "",
+          message: response?.data?.credit_message || ""
         };
       } catch (error) {
         return thunkAPI.rejectWithValue(handleError(error));
@@ -307,10 +314,12 @@ export default class LoansAPI {
       {
         loanId,
         amount,
+        reason
       }: {
         loanId: string;
         amount: number;
         duration?: number;
+        reason: string;
       },
       thunkAPI
     ) => {
@@ -322,6 +331,7 @@ export default class LoansAPI {
           data: { 
             transactionId: loanId,
             amount,
+            reason,
             duration: 30 
           },
         });

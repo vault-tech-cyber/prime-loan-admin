@@ -46,6 +46,7 @@ export interface ICreditScore {
     lengthOfCreditHistory: string;
     remarks: string;
     userId: string;
+    message: string;
   };
 
 export interface ILoanSliceState {

@@ -81,7 +81,7 @@ export default function Loans() {
           accountTier: "Tier 1",
           homeAddress: loan.address,
           highestBalance: 60000,
-          income: 120000,
+          income: loan.annual_income,
           address: !loan.address || loan.address === 'undefined' ? "N/A" : loan.address,
           phoneNumber: loan.phone,
           bvn: loan.bvn,
@@ -89,6 +89,7 @@ export default function Loans() {
           userId: loan.userId,
           duration: loan.duration,
           repayment_history: loan.repayment_history,
+          rejectionReason: loan.rejectionReason
         }
       }));
       setRows(modifiedLoansData);

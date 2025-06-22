@@ -91,6 +91,7 @@ const loansSlice = createSlice({
         openedDate: "",
         lengthOfCreditHistory: "",
         remarks: "",
+        message: "",
       },
       error: null,
       isLoading: true,

@@ -81,6 +81,7 @@ export default function LoanSlideInAlertDialog({
           loanId: loanDetails.loanId,
           amount: numAmount,
           duration: loanDetails.duration,
+          reason
         })
       );
     }

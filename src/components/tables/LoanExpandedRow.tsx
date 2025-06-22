@@ -46,6 +46,7 @@ export interface LoanOwnerDetails {
   nin: string;
   repayment_history: any[];
   loan_repayment_status: LOANPAYMENTSTATUS;
+  rejectionReason: string;
 }
 
 export interface LoanRecord {
@@ -205,6 +206,16 @@ const LoanExpandableRow: React.FC<{
             <Typography variant="body2">{loanDetails.nin}</Typography>
           </Grid>
         </Grid>
+
+        {/* Reason for rejection if rejected */}
+        {loanDetails.activeStatus === "rejected" && <Grid container item xs={12} spacing={2}>
+          <Grid item xs={12}>
+            <Typography variant="caption" sx={{ color: "gray", width: "100%" }}>
+              <strong>Rejection Reason:</strong>
+            </Typography>
+            <Typography variant="body2">{loanDetails.rejectionReason}</Typography>
+          </Grid>
+        </Grid>}
       </Grid>
     </Box>
   ), [loanDetails]);
@@ -271,112 +282,118 @@ const LoanExpandableRow: React.FC<{
         <Typography variant="h6" gutterBottom>
           Credit Check
         </Typography>
-        <Grid container spacing={2}>
-          <Grid container item xs={12} spacing={2}>
-            <Grid item xs={3}>
-              <Typography variant="caption" sx={{ color: "gray" }}>
-                <strong>Last Reported:</strong>
-              </Typography>
-              <Typography variant="body2">
-                {loanCreditScoreData.data.lastReported}
-              </Typography>
+        {!loanCreditScoreData.data?.message || loanCreditScoreData.data.message === "available"?
+          <Grid container spacing={2}>
+            <Grid container item xs={12} spacing={2}>
+              <Grid item xs={3}>
+                <Typography variant="caption" sx={{ color: "gray" }}>
+                  <strong>Last Reported:</strong>
+                </Typography>
+                <Typography variant="body2">
+                  {loanCreditScoreData.data.lastReported}
+                </Typography>
+              </Grid>
+              <Grid item xs={3}>
+                <Typography variant="caption" sx={{ color: "gray" }}>
+                  <strong>Creditor Name:</strong>
+                </Typography>
+                <Typography variant="body2">
+                  {loanCreditScoreData.data.creditorName}
+                </Typography>
+              </Grid>
+              <Grid item xs={3}>
+                <Typography variant="caption" sx={{ color: "gray" }}>
+                  <strong>Total Debt:</strong>
+                </Typography>
+                <Typography variant="body2">
+                  {loanCreditScoreData.data.totalDebt}
+                </Typography>
+              </Grid>
+              <Grid item xs={3}>
+                <Typography variant="caption" sx={{ color: "gray" }}>
+                  <strong>Account Type:</strong>
+                </Typography>
+                <Typography variant="body2">
+                  {loanCreditScoreData.data.accountype}
+                </Typography>
+              </Grid>
             </Grid>
-            <Grid item xs={3}>
-              <Typography variant="caption" sx={{ color: "gray" }}>
-                <strong>Creditor Name:</strong>
-              </Typography>
-              <Typography variant="body2">
-                {loanCreditScoreData.data.creditorName}
-              </Typography>
-            </Grid>
-            <Grid item xs={3}>
-              <Typography variant="caption" sx={{ color: "gray" }}>
-                <strong>Total Debt:</strong>
-              </Typography>
-              <Typography variant="body2">
-                {loanCreditScoreData.data.totalDebt}
-              </Typography>
-            </Grid>
-            <Grid item xs={3}>
-              <Typography variant="caption" sx={{ color: "gray" }}>
-                <strong>Account Type:</strong>
-              </Typography>
-              <Typography variant="body2">
-                {loanCreditScoreData.data.accountype}
-              </Typography>
-            </Grid>
-          </Grid>
 
-          <Grid container item xs={12} spacing={2}>
-            <Grid item xs={3}>
-              <Typography variant="caption" sx={{ color: "gray" }}>
-                <strong>Outstanding Balance:</strong>
-              </Typography>
-              <Typography variant="body2">
-                {loanCreditScoreData.data.outstandingBalance}
-              </Typography>
+            <Grid container item xs={12} spacing={2}>
+              <Grid item xs={3}>
+                <Typography variant="caption" sx={{ color: "gray" }}>
+                  <strong>Outstanding Balance:</strong>
+                </Typography>
+                <Typography variant="body2">
+                  {loanCreditScoreData.data.outstandingBalance}
+                </Typography>
+              </Grid>
+              <Grid item xs={3}>
+                <Typography variant="caption" sx={{ color: "gray" }}>
+                  <strong>Active Loan:</strong>
+                </Typography>
+                <Typography variant="body2">
+                  {loanCreditScoreData.data.activeLoan}
+                </Typography>
+              </Grid>
+              <Grid item xs={3}>
+                <Typography variant="caption" sx={{ color: "gray" }}>
+                  <strong>Loans Taken:</strong>
+                </Typography>
+                <Typography variant="body2">
+                  {loanCreditScoreData.data.loansTaken}
+                </Typography>
+              </Grid>
+              <Grid item xs={3}>
+                <Typography variant="caption" sx={{ color: "gray" }}>
+                  <strong>Income:</strong>
+                </Typography>
+                <Typography variant="body2">
+                  {loanCreditScoreData.data.income}
+                </Typography>
+              </Grid>
             </Grid>
-            <Grid item xs={3}>
-              <Typography variant="caption" sx={{ color: "gray" }}>
-                <strong>Active Loan:</strong>
-              </Typography>
-              <Typography variant="body2">
-                {loanCreditScoreData.data.activeLoan}
-              </Typography>
-            </Grid>
-            <Grid item xs={3}>
-              <Typography variant="caption" sx={{ color: "gray" }}>
-                <strong>Loans Taken:</strong>
-              </Typography>
-              <Typography variant="body2">
-                {loanCreditScoreData.data.loansTaken}
-              </Typography>
-            </Grid>
-            <Grid item xs={3}>
-              <Typography variant="caption" sx={{ color: "gray" }}>
-                <strong>Income:</strong>
-              </Typography>
-              <Typography variant="body2">
-                {loanCreditScoreData.data.income}
-              </Typography>
-            </Grid>
-          </Grid>
 
-          <Grid container item xs={12} spacing={2}>
-            <Grid item xs={3}>
-              <Typography variant="caption" sx={{ color: "gray" }}>
-                <strong>Repayment History:</strong>
-              </Typography>
-              <Typography variant="body2">
-                {loanCreditScoreData.data.repaymentHistory || "N/A"}
-              </Typography>
-            </Grid>
-            <Grid item xs={3}>
-              <Typography variant="caption" sx={{ color: "gray" }}>
-                <strong>Opened Date:</strong>
-              </Typography>
-              <Typography variant="body2">
-                {loanCreditScoreData.data.openedDate}
-              </Typography>
-            </Grid>
-            <Grid item xs={3}>
-              <Typography variant="caption" sx={{ color: "gray" }}>
-                <strong>Credit History Length:</strong>
-              </Typography>
-              <Typography variant="body2">
-                {loanCreditScoreData.data.lengthOfCreditHistory}
-              </Typography>
-            </Grid>
-            <Grid item xs={3}>
-              <Typography variant="caption" sx={{ color: "gray" }}>
-                <strong>Remarks:</strong>
-              </Typography>
-              <Typography variant="body2">
-                {loanCreditScoreData.data.remarks}
-              </Typography>
+            <Grid container item xs={12} spacing={2}>
+              <Grid item xs={3}>
+                <Typography variant="caption" sx={{ color: "gray" }}>
+                  <strong>Repayment History:</strong>
+                </Typography>
+                <Typography variant="body2">
+                  {loanCreditScoreData.data.repaymentHistory || "N/A"}
+                </Typography>
+              </Grid>
+              <Grid item xs={3}>
+                <Typography variant="caption" sx={{ color: "gray" }}>
+                  <strong>Opened Date:</strong>
+                </Typography>
+                <Typography variant="body2">
+                  {loanCreditScoreData.data.openedDate}
+                </Typography>
+              </Grid>
+              <Grid item xs={3}>
+                <Typography variant="caption" sx={{ color: "gray" }}>
+                  <strong>Credit History Length:</strong>
+                </Typography>
+                <Typography variant="body2">
+                  {loanCreditScoreData.data.lengthOfCreditHistory}
+                </Typography>
+              </Grid>
+              <Grid item xs={3}>
+                <Typography variant="caption" sx={{ color: "gray" }}>
+                  <strong>Remarks:</strong>
+                </Typography>
+                <Typography variant="body2">
+                  {loanCreditScoreData.data.remarks}
+                </Typography>
+              </Grid>
             </Grid>
           </Grid>
-        </Grid>
+        :
+          <Stack sx={{ justifyContent: "center", width: "100%" }}>
+            <p>{loanCreditScoreData.data.message}</p>
+          </Stack>
+        }
         <Stack
           direction="row"
           spacing={2}

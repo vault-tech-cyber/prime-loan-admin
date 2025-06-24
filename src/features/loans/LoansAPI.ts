@@ -1,5 +1,11 @@
 import { createAsyncThunk, } from "@reduxjs/toolkit";
 import { handleError, httpClient, } from "../../utils";
+import loanStatusHandler from '../../utils/loanStatusHandler';
+
+const parseDate = (dateString: string) => {
+  const [day, month, year] = dateString.split("/");
+  return new Date(`${year}-${month}-${day}`);
+};
 
 export default class LoansAPI {
 
@@ -77,124 +83,96 @@ export default class LoansAPI {
     ) => {
       try {
         const response = await this.fetchLoans(thunkAPI, page, limit);
+        if (!response) throw new Error("No loan data available");
 
-        if(!response) throw new Error("No loan data available")
+        const loans = response;
 
-        const loan = response;
-
-        const totalLoans = loan.filter((l: any) => l.status !== 'rejected');
+        const totalLoans = loans.filter((l: any) => l.status !== 'rejected');
         const totalLoansAmount = totalLoans.reduce(
           (acc: number, l: any) =>
-            acc + (isNaN(Number.parseFloat(l.repayment_amount)) ? 0 : Number(l.repayment_amount)),
+            acc + (isNaN(Number(l.repayment_amount)) ? 0 : Number(l.repayment_amount)),
           0
         );
         const totalLoansCount = totalLoans.length;
 
-        const pendingLoans = loan.filter((l: any) => l.status === "pending");
+        const pendingLoans = loans.filter((l: any) => l.status === "pending");
         const pendingLoansAmount = pendingLoans.reduce(
           (acc: number, l: any) =>
-            acc + (isNaN(Number.parseFloat(l.repayment_amount)) ? 0 : Number(l.repayment_amount)),
+            acc + (isNaN(Number(l.repayment_amount)) ? 0 : Number(l.repayment_amount)),
           0
         );
         const pendingLoansCount = pendingLoans.length;
 
-        const activeLoans = loan.filter((l: any) => {
-          const repaymentDate = new Date(l.repayment_date);
-          const today = new Date();
-
-          // Normalize to date-only by zeroing time
-          repaymentDate.setHours(0, 0, 0, 0);
-          today.setHours(0, 0, 0, 0);
-
-          return (
-            repaymentDate > today &&
-            l.status === "accepted" &&
-            l.loan_payment_status !== "complete"
-          );
-        });
-
+        const activeLoans = loans.filter((l: any) => loanStatusHandler(l).active());
         const activeLoansAmount = activeLoans.reduce(
           (acc: number, l: any) =>
-            acc + (isNaN(Number.parseFloat(l.outstanding)) ? 0 : Number(l.outstanding)),
+            acc + (isNaN(Number(l.outstanding)) ? 0 : Number(l.outstanding)),
           0
         );
         const activeLoansCount = activeLoans.length;
 
-        const repaidLoans = loan.filter((l: any) => l.loan_payment_status === "complete" || l.repayment_history?.length > 0);
+        const repaidLoans = loans.filter(
+          (l: any) =>
+            l.loan_payment_status === "complete" || l.repayment_history?.length > 0
+        );
         const repaidLoansAmount = repaidLoans.reduce((acc: number, loan: any) => {
-          const historyTotal = loan.repayment_history?.reduce((historyAcc: number, payment: any) => 
-            historyAcc + (isNaN(Number.parseFloat(payment.amount)) ? 0 : Number(payment.amount)), 0) || 0;
+          const historyTotal = loan.repayment_history?.reduce(
+            (hAcc: number, payment: any) =>
+              hAcc + (isNaN(Number(payment.amount)) ? 0 : Number(payment.amount)),
+            0
+          ) || 0;
           return acc + historyTotal;
         }, 0);
         const repaidLoansCount = repaidLoans.length;
 
-        const disbursedLoans = loan.filter((l: any) => l.status === "accepted");
+        const disbursedLoans = loans.filter((l: any) => l.status === "accepted");
         const disbursedLoansAmount = disbursedLoans.reduce(
           (acc: number, l: any) =>
-            acc + (isNaN(Number.parseFloat(l.amount)) ? 0 : Number(l.amount)),
+            acc + (isNaN(Number(l.amount)) ? 0 : Number(l.amount)),
           0
         );
         const disbursedLoansCount = disbursedLoans.length;
 
-        function calculateDaysOverdue(repaymentDateStr: string, currentDateStr: string): number | null {
-          // Convert the date strings to Date objects
-          const repaymentDate = new Date(repaymentDateStr);
-          const currentDate = new Date(currentDateStr);
-          
-          if (repaymentDate < currentDate) {
-            const diffInTime = currentDate.getTime() - repaymentDate.getTime();
-            const diffInDays = diffInTime / (1000 * 60 * 60 * 24);
-            return Math.floor(diffInDays);
-          }
-          
-          return null;
-        }
-
-        let loansRevenue = 0
-
-        const ltest = loan.map(l => {
-          if(l.loan_payment_status === 'complete'){
-            const days = calculateDaysOverdue(l.repayment_date, l.repayment_history[l.repayment_history.length - 1].date)
-            const daysOverdue = days? ((days) * l.amount) / 100 : 0;
-            const outstanding = l.category == "personal"? ((l.amount * 10) / 100) + 500 + daysOverdue : ((l.amount * 4) / 100) + 500 + daysOverdue;
-
-            console.log({ outstanding });
-
-            loansRevenue = loansRevenue + outstanding;
-          }
-        })
-
-        console.log({ ltest });
-        
-        const dueLoans = loan.filter((l: any) => {
-          const repaymentDate = new Date(l.repayment_date).setHours(0, 0, 0, 0);
-          const now = new Date().setHours(0, 0, 0, 0);
-          return repaymentDate === now &&
-                 l.status === "accepted" && 
-                 Number(l.outstanding) > 0;
-        });
+        const dueLoans = loans.filter((l: any) => loanStatusHandler(l).due());
         const dueLoansAmount = dueLoans.reduce(
           (acc: number, l: any) =>
-            acc + (isNaN(Number.parseFloat(l.outstanding)) ? 0 : Number(l.outstanding)),
+            acc + (isNaN(Number(l.outstanding)) ? 0 : Number(l.outstanding)),
           0
         );
         const dueLoansCount = dueLoans.length;
 
-        const overdueLoans = loan.filter((l: any) => {
-          const repaymentDate = new Date(l.repayment_date).setHours(0, 0, 0, 0);
-          const now = new Date().setHours(0, 0, 0, 0);
-          // const oneDayInMs = 1000 * 60 * 60 * 24;
-          return repaymentDate < now &&
-                 l.status === "accepted" && 
-                 Number(l.outstanding) > 0;
-        });
+        const overdueLoans = loans.filter((l: any) => loanStatusHandler(l).overdue());
         const overdueLoansAmount = overdueLoans.reduce(
           (acc: number, l: any) =>
-            acc + (isNaN(Number.parseFloat(l.outstanding)) ? 0 : Number(l.outstanding)),
+            acc + (isNaN(Number(l.outstanding)) ? 0 : Number(l.outstanding)),
           0
         );
         const overdueLoansCount = overdueLoans.length;
-        console.log({overdueLoans, overdueLoansAmount})
+
+        // Revenue calculation from completed loans
+        function calculateDaysOverdue(repaymentDateStr: string, actualRepaymentDateStr: string): number {
+          const expectedDate = parseDate(repaymentDateStr);
+          const actualDate = parseDate(actualRepaymentDateStr);
+          const diff = actualDate.getTime() - expectedDate.getTime();
+          return diff > 0 ? Math.floor(diff / (1000 * 60 * 60 * 24)) : 0;
+        }
+
+        let loansRevenue = 0;
+        loans.forEach((l: any) => {
+          if (l.loan_payment_status === 'complete' && l.repayment_history?.length > 0) {
+            const lastRepaymentDate = l.repayment_history[l.repayment_history.length - 1]?.date;
+            if (!lastRepaymentDate) return;
+
+            const days = calculateDaysOverdue(l.repayment_date, lastRepaymentDate);
+            const overdueCharge = (days * Number(l.amount)) / 100;
+            const baseCharge =
+              l.category === "personal"
+                ? (Number(l.amount) * 10) / 100 + 500
+                : (Number(l.amount) * 4) / 100 + 500;
+
+            loansRevenue += baseCharge + overdueCharge;
+          }
+        });
 
         return {
           loansRevenue,
@@ -217,10 +195,9 @@ export default class LoansAPI {
           overdueLoansCount,
           overdueLoansAmount,
 
-          disbursedLoansAmount,
           disbursedLoansCount,
-
-        }
+          disbursedLoansAmount,
+        };
       } catch (error) {
         return thunkAPI.rejectWithValue(handleError(error));
       }

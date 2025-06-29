@@ -57,8 +57,6 @@ export default function LoanSlideInAlertDialog({
 
   const handleClose = React.useCallback(() => {
     handleOpen();
-    setAmount("");
-    setReason("");
     setErrorMessage("");
   }, [handleOpen]);
 
@@ -75,6 +73,12 @@ export default function LoanSlideInAlertDialog({
         })
       );
     } else if (type === "decline") {
+      console.log({
+        loanId: loanDetails.loanId,
+        amount: numAmount,
+        duration: loanDetails.duration,
+        reason
+      })
       dispatch(
         // @ts-ignore
         new LoansAPI().declineLoan({

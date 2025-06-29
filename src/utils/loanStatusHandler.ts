@@ -1,6 +1,6 @@
 const parseDate = (dateString: string) => {
-  const [day, month, year] = dateString.split("/");
-  return new Date(`${year}-${month}-${day}`);
+  const date = dateString.split("T");
+  return new Date(date[0]);
 };
 
 const loanStatusHandler = (loan: any) => ({

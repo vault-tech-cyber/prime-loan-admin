@@ -50,6 +50,7 @@ export default function Loans() {
 
   // Separate effect for processing the data
   useEffect(() => {
+    console.log({allLoansData});
     if (!allLoansData.isLoading && Array.isArray(allLoansData.data)) {
       const modifiedLoansData = allLoansData.data.map((loan: any) => ({
         customerName: `${loan.first_name} ${loan.last_name}`,
@@ -65,7 +66,13 @@ export default function Loans() {
           // hour: '2-digit',
           // minute: '2-digit'
         }),
-        dueDate: loan.repayment_date,
+        dueDate: new Date(loan.repayment_date).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          // hour: '2-digit',
+          // minute: '2-digit'
+        }),
         status: Object.entries(loanStatusHandler(loan)).find(([_key, handler]) => handler())?.at(0),
         actions: [],
         metadata: {
@@ -92,6 +99,7 @@ export default function Loans() {
           rejectionReason: loan.rejectionReason
         }
       }));
+      console.log({modifiedLoansData})
       setRows(modifiedLoansData);
     }
   }, [allLoansData.data, allLoansData.isLoading]);

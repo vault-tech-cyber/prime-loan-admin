@@ -60,7 +60,7 @@ export default function LoanSlideInAlertDialog({
     setErrorMessage("");
   }, [handleOpen]);
 
-  const handleAccept = React.useCallback(async () => {
+  const handleAccept = async () => {
     const numAmount = parseFloat(amount);
     if (type === "approve") {
       dispatch(
@@ -89,7 +89,7 @@ export default function LoanSlideInAlertDialog({
         })
       );
     }
-  }, [dispatch, type, amount, loanDetails]);
+  };
 
   React.useEffect(() => {
     if (approveLoanData.error && open) {
@@ -154,6 +154,7 @@ export default function LoanSlideInAlertDialog({
             placeholder="Reason for declining"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
+            onBlur={(e) => setReason(e.target.value)}
           />
         </FormControl>
       );

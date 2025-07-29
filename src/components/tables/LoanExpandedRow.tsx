@@ -35,7 +35,8 @@ export interface LoanOwnerDetails {
   balance: number;
   // job: string;
   dob: string;
-  relativePhone: string | number | (string | number)[];
+  relativeName: (string)[];
+  relativePhone: (string)[];
   accountTier: ACCOUNTTIER;
   homeAddress: string;
   highestBalance: number;
@@ -47,6 +48,7 @@ export interface LoanOwnerDetails {
   repayment_history: any[];
   loan_repayment_status: LOANPAYMENTSTATUS;
   rejectionReason: string;
+  loanReason: string;
 }
 
 export interface LoanRecord {
@@ -145,12 +147,6 @@ const LoanExpandableRow: React.FC<{
             </Typography>
             <Typography variant="body2">{loanDetails.balance}</Typography>
           </Grid>
-          {/* <Grid item xs={3}>
-            <Typography variant="caption" sx={{ color: "gray" }}>
-              <strong>Job:</strong>
-            </Typography>
-            <Typography variant="body2">{loanDetails.job}</Typography>
-          </Grid> */}
           <Grid item xs={3}>
             <Typography variant="caption" sx={{ color: "gray" }}>
               <strong>Date of Birth:</strong>
@@ -159,10 +155,42 @@ const LoanExpandableRow: React.FC<{
           </Grid>
           <Grid item xs={3}>
             <Typography variant="caption" sx={{ color: "gray" }}>
-              <strong>Relative's Phone:</strong>
+              <strong>Guarantor's Name (1):</strong>
             </Typography>
             <Typography variant="body2">
-              {loanDetails.relativePhone}
+              {loanDetails.relativeName[0]}
+            </Typography>
+          </Grid>
+          <Grid item xs={3}>
+            <Typography variant="caption" sx={{ color: "gray" }}>
+              <strong>Guarantor's Phone (1):</strong>
+            </Typography>
+            <Typography variant="body2">
+              {loanDetails.relativePhone[0]}
+            </Typography>
+          </Grid>
+          <Grid item xs={3}>
+            <Typography variant="caption" sx={{ color: "gray" }}>
+              <strong>Guarantor's Name (2):</strong>
+            </Typography>
+            <Typography variant="body2">
+              {loanDetails.relativeName[1]}
+            </Typography>
+          </Grid>
+          <Grid item xs={3}>
+            <Typography variant="caption" sx={{ color: "gray" }}>
+              <strong>Guarantor's Phone (2):</strong>
+            </Typography>
+            <Typography variant="body2">
+              {loanDetails.relativePhone[1]}
+            </Typography>
+          </Grid>
+          <Grid item xs={3}>
+            <Typography variant="caption" sx={{ color: "gray" }}>
+              <strong>Reason For Loan:</strong>
+            </Typography>
+            <Typography variant="body2">
+              {loanDetails.loanReason}
             </Typography>
           </Grid>
           <Grid item xs={3}>

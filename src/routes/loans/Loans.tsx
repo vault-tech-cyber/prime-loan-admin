@@ -84,7 +84,8 @@ export default function Loans() {
           balance: loan.outstanding,
           job: loan.job || "N/A",
           dob: loan.dob || "N/A",
-          relativePhone: [loan.guarantor_1_phone, loan.guarantor_2_phone].filter(Boolean).join(", "),
+          relativeName: [loan.guarantor_1_name, loan.guarantor_2_name],
+          relativePhone: [loan.guarantor_1_phone, loan.guarantor_2_phone],
           accountTier: "Tier 1",
           homeAddress: loan.address,
           highestBalance: 60000,
@@ -96,7 +97,8 @@ export default function Loans() {
           userId: loan.userId,
           duration: loan.duration,
           repayment_history: loan.repayment_history,
-          rejectionReason: loan.rejectionReason
+          rejectionReason: loan.rejectionReason,
+          loanReason: loan.reason
         }
       }));
       console.log({modifiedLoansData})
